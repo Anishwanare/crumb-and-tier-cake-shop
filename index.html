@@ -363,9 +363,11 @@
   .modal h3{font-size:1.6rem;margin-bottom:10px}
   .order-msg{
     background:#e9fbeF;background:#e9fbef;border-radius:16px;padding:16px;white-space:pre-wrap;
-    font-weight:600;line-height:1.6;font-size:.94rem;margin:14px 0 20px;color:#23402e;
+    font-weight:600;line-height:1.6;font-size:.94rem;margin:14px 0 20px;color:#23402e;max-height:34dvh;overflow:auto;
   }
-  .modal-actions{display:grid;gap:10px}
+  .modal-actions{display:grid;gap:10px;position:sticky;bottom:0;background:#fff;padding-top:10px}
+  .modal-actions .btn{width:100%;justify-content:center}
+  #sendWhatsApp{display:inline-flex !important}
   .btn-ghost{background:var(--blush);color:var(--pink-dark);justify-content:center}
 
   /* ---------- MINIMAL MOTION LAYER ---------- */
