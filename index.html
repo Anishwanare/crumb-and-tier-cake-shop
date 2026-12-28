@@ -1482,6 +1482,7 @@
     var tops=TOPPINGS.filter(function(t){return built.toppings[t.id];}).map(function(t){return t.label;}).join(", ");
     var name="Custom "+built.flavour.label+" cake ("+built.size.label+", "+built.filling.label+(tops?", "+tops:"")+(built.message?', "'+built.message+'"':"")+")";
     addToCart("custom-"+Date.now(),name,builtPrice());
+    goOrder();
   });
   renderBuilder();
 
