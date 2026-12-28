@@ -152,6 +152,46 @@
   .kid-heart{transform-box:fill-box;transform-origin:center;animation:heartFloat 3s ease-in-out infinite}
   .kid-heart.h2{animation-delay:1.2s}
   @keyframes heartFloat{0%,100%{transform:translateY(0) scale(1);opacity:.65}50%{transform:translateY(-7px) scale(1.12);opacity:1}}
+
+  /* kids eating the "layers of love" headline, bite by bite */
+  .drippy.split{display:block;width:100%;text-align:center;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;letter-spacing:-.05em}
+  @media (min-width:761px){.drippy.split{font-size:clamp(3.2rem,10.2vw,8rem)}}
+  .bite-wrap{
+    display:inline-block;position:relative;transform-origin:50% 82%;
+    transition:transform .34s cubic-bezier(.34,1.56,.64,1),opacity .3s ease;
+  }
+  .bite-space{display:inline-block;width:.3em}
+  .bite-letter{
+    display:inline-block;position:relative;
+    background:linear-gradient(100deg,#ff8fb5 0%,var(--pink) 34%,#ffc7d8 50%,var(--pink-deep) 66%,#ff7fab 100%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shine 4.5s ease-in-out infinite;
+  }
+  .bite-wrap .notch{
+    position:absolute;z-index:2;border-radius:50%;background:#ffe9ef;pointer-events:none;
+    opacity:0;transform:scale(.3);transition:opacity .16s ease,transform .22s cubic-bezier(.34,1.56,.64,1);
+  }
+  .bite-wrap .notch.n1{top:.04em;right:-.1em;width:.36em;height:.36em}
+  .bite-wrap .notch.n2{top:.34em;right:-.16em;width:.27em;height:.27em;transition-delay:.05s}
+  .bite-wrap.bit{transform:scale(.94,.84) rotate(-4deg)}
+  .bite-wrap.bit .notch,.bite-wrap.eaten .notch{opacity:1;transform:scale(1)}
+  .bite-wrap.eaten{opacity:0;transform:translateY(-.2em) scale(.18) rotate(20deg)}
+  .crumb{position:absolute;z-index:6;border-radius:50%;pointer-events:none}
+  .float-heart{position:absolute;z-index:6;color:var(--pink);pointer-events:none;line-height:1}
+  .drippy .yum{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+    font-family:"Caveat",cursive;font-weight:700;font-size:clamp(1.7rem,6vw,3.2rem);letter-spacing:0;
+    color:var(--pink-deep);opacity:0;transform:scale(.75) rotate(-3deg);pointer-events:none;
+    transition:opacity .35s ease,transform .45s cubic-bezier(.34,1.56,.64,1);
+  }
+  .drippy .yum.show{opacity:1;transform:scale(1) rotate(-3deg)}
+  /* the kids jump with joy while the headline is being eaten */
+  .hero.feasting .lineup .cake:nth-child(4) .bob,
+  .hero.feasting .lineup .cake:nth-child(6) .bob{animation:kidJump .42s ease-in-out infinite alternate}
+  .hero.feasting .lineup .cake:nth-child(6) .bob{animation-delay:.21s}
+  @keyframes kidJump{from{transform:translateY(0) rotate(-1.6deg)}to{transform:translateY(-15px) rotate(1.6deg)}}
+  .hero.feasting .kid-heart{animation-duration:1.05s}
   .lineup .cake svg{width:100%;height:auto;display:block;overflow:visible}
   .rise{opacity:0;transform:translateY(56px)}
   .rise.in{opacity:1;transform:translateY(0);transition:opacity .8s ease,transform .9s cubic-bezier(.2,1.25,.35,1)}
@@ -1106,6 +1146,105 @@
       dot.style.setProperty("--sway",((di%2?-1:1)*(10+(di*7)%22))+"px");
       hero.appendChild(dot);
     }
+  }
+
+  /* ============ KIDS EAT THE "LAYERS OF LOVE" HEADLINE ============ */
+  if(!reduced){
+    var title=document.querySelector(".drippy");
+    var word="layers of love";
+    var drips={1:".4em",3:".3em",7:".46em",11:".34em",13:".44em"};
+    var lettersHtml='<span aria-hidden="true">';
+    for(var li=0;li<word.length;li++){
+      if(word[li]===" "){ lettersHtml+='<span class="bite-space"></span>'; continue; }
+      var dl=drips[li]?' dl" style="--dh:'+drips[li]+';--dd:'+(li*0.18)+'s':'';
+      lettersHtml+='<span class="bite-wrap"><span class="bite-letter'+dl+'">'+word[li]+'</span>'
+        +'<i class="notch n1"></i><i class="notch n2"></i></span>';
+    }
+    lettersHtml+='</span><span class="yum" aria-hidden="true">yum yum… more please!</span>';
+    title.innerHTML=lettersHtml;
+    title.classList.add("split");
+    title.setAttribute("title","tap — the kids will eat it again");
+
+    var wraps=Array.prototype.slice.call(title.querySelectorAll(".bite-wrap"));
+    var yum=title.querySelector(".yum");
+    var heroSeen=true, eating=false, wakeUp=null;
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(es){ heroSeen=es[0].isIntersecting; },{threshold:.25}).observe(hero);
+    }
+    function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+    function rest(ms){
+      return new Promise(function(resolve){
+        var t=setTimeout(function(){ wakeUp=null; resolve(); },ms);
+        wakeUp=function(){ clearTimeout(t); wakeUp=null; resolve(); };
+      });
+    }
+    function burst(wrap){
+      var x=wrap.offsetLeft+wrap.offsetWidth/2, y=wrap.offsetTop+wrap.offsetHeight*0.35;
+      var cols=["#ff6b9d","#ffb3c9","#fff3e6","#d98a4b","#e94f7a"];
+      for(var i=0;i<6;i++){
+        var c=document.createElement("span"); c.className="crumb";
+        var sz=4+Math.random()*5;
+        c.style.width=sz+"px"; c.style.height=sz+"px";
+        c.style.left=x+"px"; c.style.top=y+"px";
+        c.style.background=cols[i%cols.length];
+        title.appendChild(c);
+        var dx=(Math.random()-0.5)*90, dy=26+Math.random()*46;
+        c.animate([
+          {transform:"translate(0,0) scale(1)",opacity:1},
+          {transform:"translate("+(dx*0.6)+"px,"+(-14-Math.random()*16)+"px) scale(1)",opacity:1,offset:.45},
+          {transform:"translate("+dx+"px,"+dy+"px) scale(.4)",opacity:0}
+        ],{duration:640+Math.random()*260,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=(function(el){
+          return function(){ el.remove(); };
+        })(c);
+      }
+      var h=document.createElement("span"); h.className="float-heart"; h.textContent="♥";
+      h.style.left=x+"px"; h.style.top=(y-8)+"px";
+      h.style.fontSize=(14+Math.random()*10)+"px";
+      title.appendChild(h);
+      h.animate([
+        {transform:"translate(-50%,0) scale(.6) rotate(-8deg)",opacity:0},
+        {transform:"translate(-50%,-26px) scale(1.15) rotate(6deg)",opacity:1,offset:.4},
+        {transform:"translate(-50%,-58px) scale(1) rotate(-4deg)",opacity:0}
+      ],{duration:950,easing:"ease-out"}).onfinish=function(){ h.remove(); };
+    }
+    function eatCycle(){
+      eating=true;
+      hero.classList.add("feasting");
+      var chain=Promise.resolve();
+      wraps.forEach(function(wrap){
+        chain=chain.then(function(){
+          wrap.classList.add("bit");
+          return sleep(150).then(function(){
+            wrap.classList.add("eaten");
+            burst(wrap);
+            return sleep(170);
+          });
+        });
+      });
+      return chain.then(function(){
+        yum.classList.add("show");
+        return sleep(1500);
+      }).then(function(){
+        yum.classList.remove("show");
+        hero.classList.remove("feasting");
+        var back=Promise.resolve();
+        wraps.forEach(function(wrap){
+          back=back.then(function(){
+            wrap.classList.remove("eaten","bit");
+            return sleep(105);
+          });
+        });
+        return back;
+      }).then(function(){ eating=false; });
+    }
+    title.addEventListener("click",function(){ if(!eating && wakeUp) wakeUp(); });
+    (function loop(first){
+      var waitMs=first?4200:5200;
+      rest(waitMs).then(function(){
+        if(!heroSeen || document.hidden){ return sleep(700).then(function(){ loop(first); }); }
+        return eatCycle().then(function(){ loop(false); });
+      });
+    })(true);
   }
 
   /* marquee */
