@@ -840,7 +840,7 @@
         <ul>
           <li>Shop 4, Sweet Lane, CG Road</li>
           <li>Ahmedabad, Gujarat</li>
-          <li><a href="tel:+919999999999">+91 99999 99999</a></li>
+          <li><a href="tel:+919767722793">+91 97677 22793</a></li>
           <li><a href="mailto:hello@cakeaholic.example">hello@cakeaholic.example</a></li>
         </ul>
       </div>
@@ -872,10 +872,11 @@
   <div class="modal">
     <p class="script">your order is ready</p>
     <h3 id="modalTitle">send it on WhatsApp</h3>
-    <p style="color:var(--choc-soft);font-weight:500;line-height:1.55">Copy this message and paste it into our WhatsApp chat. We will reply to confirm.</p>
+    <p style="color:var(--choc-soft);font-weight:500;line-height:1.55">Tap the green button and your order opens in WhatsApp, ready to send. We will reply to confirm.</p>
     <div class="order-msg" id="orderMsg"></div>
     <div class="modal-actions">
-      <button class="btn btn-wa" id="copyOrder" type="button">copy order message</button>
+      <a class="btn btn-wa" id="sendWhatsApp" href="https://wa.me/919767722793" target="_blank" rel="noopener">send on WhatsApp</a>
+      <button class="btn btn-ghost" id="copyOrder" type="button">copy order message</button>
       <button class="btn btn-ghost" id="closeModal" type="button">keep browsing</button>
     </div>
   </div>
@@ -1511,7 +1512,7 @@
     var problem="";
     if(!t.count) problem="Your order is empty — add a cake from the menu or build your own first.";
     else if(!name) problem="Please write your name so we know whose cake it is.";
-    else if(phone.length<10) problem="Please write a valid 10-digit mobile number.";
+    else if(!(phone.length===10 || (phone.length===12 && phone.indexOf("91")===0))) problem="Please write a valid 10-digit mobile number.";
     else if(!date) problem="Please pick the date you need the cake.";
     if(problem){ err.textContent=problem; err.classList.add("show"); err.scrollIntoView({behavior:reduced?"auto":"smooth",block:"center"}); return; }
     err.classList.remove("show");
@@ -1529,9 +1530,11 @@
     lines.push("When: "+niceDate+", "+time);
     lines.push("How: "+fulfil);
     if(notes) lines.push("Note: "+notes);
-    document.getElementById("orderMsg").textContent=lines.join("\n");
+    var msgText=lines.join("\n");
+    document.getElementById("orderMsg").textContent=msgText;
+    document.getElementById("sendWhatsApp").href="https://wa.me/919767722793?text="+encodeURIComponent(msgText);
     modalBack.classList.add("open");
-    document.getElementById("copyOrder").focus();
+    document.getElementById("sendWhatsApp").focus();
   });
   document.getElementById("copyOrder").addEventListener("click",function(){
     var text=document.getElementById("orderMsg").textContent, btn=this;
